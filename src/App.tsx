@@ -5,6 +5,7 @@ import { Search, Globe, Building2, Calendar, FileText, Download, Landmark } from
 import { format } from 'date-fns';
 import { ActivityNotification, TargetInfo } from './api/types';
 import { DetailsModal } from './components/DetailsModal';
+import { buildActivityIndex, buildOrgIndex, filterActivities, filterOrgs } from './search';
 
 function App() {
   const [activeTab, setActiveTab] = useState<'activities' | 'organizations'>('activities');
@@ -50,37 +51,29 @@ function App() {
     enabled: activeTab === 'organizations',
   });
 
+  // Search indexes: fields lowercased once per dataset, not per keystroke
+  const activityIndex = useMemo(
+    () => (activities ? buildActivityIndex(activities) : []),
+    [activities]
+  );
+  const orgIndex = useMemo(
+    () => (organizations ? buildOrgIndex(organizations) : []),
+    [organizations]
+  );
+
   // Filter Activities
   const filteredActivities = useMemo(() => {
     if (!activities) return [];
     if (!searchTerm) return activities;
-    const lowerTerm = searchTerm.toLowerCase();
-
-    return activities.filter(a => {
-      // Check company name
-      if (a.companyName.toLowerCase().includes(lowerTerm)) return true;
-      // Check topics
-      if (a.topics) {
-        return a.topics.some(t =>
-          (t.contactTopicOther && t.contactTopicOther.toLowerCase().includes(lowerTerm)) ||
-          (t.title && t.title.toLowerCase().includes(lowerTerm))
-        );
-      }
-      return false;
-    });
-  }, [activities, searchTerm]);
+    return filterActivities(activityIndex, searchTerm);
+  }, [activities, activityIndex, searchTerm]);
 
   // Filter Organizations
   const filteredOrgs = useMemo(() => {
     if (!organizations) return [];
     if (!searchTerm) return organizations;
-    const lowerTerm = searchTerm.toLowerCase();
-
-    return organizations.filter(o =>
-      o.companyName.toLowerCase().includes(lowerTerm) ||
-      (o.companyId && o.companyId.includes(lowerTerm))
-    );
-  }, [organizations, searchTerm]);
+    return filterOrgs(orgIndex, searchTerm);
+  }, [organizations, orgIndex, searchTerm]);
 
   // CSV Export
   const handleExport = () => {

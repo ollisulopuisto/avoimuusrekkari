@@ -1,11 +1,11 @@
-import { describe, expect, it } from 'vitest';
-import type { ActivityNotification, RegisterNotification } from './api/types';
+import { describe, expect, it } from "vitest";
+import type { ActivityNotification, RegisterNotification } from "./api/types";
 import {
   buildActivityIndex,
   buildOrgIndex,
   filterActivities,
   filterOrgs,
-} from './search';
+} from "./search";
 
 // Reference: the pre-index filter that lived in App.tsx, lowercasing every
 // field on every keystroke. The indexed filter must return identical
@@ -53,20 +53,20 @@ function mulberry32(seed: number) {
 }
 
 const WORDS = [
-  'Energia',
-  'Terveys',
-  'Liikenne',
-  'Ympäristö',
-  'Metsä',
-  'Lääke',
-  'Älykäs',
-  'Öljy',
-  'Kauppa',
-  'Satama',
-  '',
-  'Oy',
-  '123',
-  'a\nb',
+  "Energia",
+  "Terveys",
+  "Liikenne",
+  "Ympäristö",
+  "Metsä",
+  "Lääke",
+  "Älykäs",
+  "Öljy",
+  "Kauppa",
+  "Satama",
+  "",
+  "Oy",
+  "123",
+  "a\nb",
 ];
 
 function generate(seed: number) {
@@ -79,18 +79,18 @@ function generate(seed: number) {
       diaryNumber: `D${i}`,
       companyName: `${pick()} ${pick()} Oy`,
       companyId: `${1000000 + i}-${i % 10}`,
-      activityAmount: 'many',
+      activityAmount: "many",
       termId: 1,
-      reportingStartDate: '',
-      reportingEndDate: '',
+      reportingStartDate: "",
+      reportingEndDate: "",
       topics:
         rnd() < 0.1
           ? undefined
           : Array.from({ length: Math.floor(rnd() * 4) }, (_, j) => ({
               id: j,
               title: `${pick()} ja ${pick()}`,
-              activityType: 'direct' as const,
-              contactTopicType: 'other' as const,
+              activityType: "direct" as const,
+              contactTopicType: "other" as const,
               contactTopicOther: rnd() < 0.5 ? `${pick()} hanke` : undefined,
             })),
     }),
@@ -100,31 +100,31 @@ function generate(seed: number) {
     diaryNumber: a.diaryNumber,
     companyName: a.companyName,
     companyId: a.companyId,
-    mainIndustry: '',
-    description: '',
-    registrationDate: '',
+    mainIndustry: "",
+    description: "",
+    registrationDate: "",
   }));
   return { activities, orgs };
 }
 
 const TERMS = [
-  '',
-  'energia',
-  'ENERGIA',
-  'metsä',
-  'ÄLY',
-  'oy',
-  '123',
-  '1000001',
-  'ei-osu-mihinkään',
-  'a\nb',
-  '\n',
-  ' ',
-  'ja',
+  "",
+  "energia",
+  "ENERGIA",
+  "metsä",
+  "ÄLY",
+  "oy",
+  "123",
+  "1000001",
+  "ei-osu-mihinkään",
+  "a\nb",
+  "\n",
+  " ",
+  "ja",
 ];
 
-describe('indexed search matches the reference filter', () => {
-  it('activities: identical results over generated data and terms', () => {
+describe("indexed search matches the reference filter", () => {
+  it("activities: identical results over generated data and terms", () => {
     const { activities } = generate(20261213);
     const index = buildActivityIndex(activities);
     for (const term of TERMS) {
@@ -134,7 +134,7 @@ describe('indexed search matches the reference filter', () => {
     }
   });
 
-  it('organizations: identical results over generated data and terms', () => {
+  it("organizations: identical results over generated data and terms", () => {
     const { orgs } = generate(20261213);
     const index = buildOrgIndex(orgs);
     for (const term of TERMS) {
